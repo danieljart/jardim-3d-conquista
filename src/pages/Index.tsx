@@ -30,7 +30,7 @@ const Index = () => {
     <div className="min-h-screen bg-[#060608] text-[#FAFAFA] flex flex-col">
       <Navbar />
       <main id="main-content" className="flex-1 w-full">
-        <HeroSection onSelectReel={setSelectedReel} />
+        <HeroSection onSelectReel={setSelectedReel} isModalOpen={!!selectedReel} />
         <FormatStrip />
         <PortfolioSection onSelectReel={setSelectedReel} />
         <ServicesSection />

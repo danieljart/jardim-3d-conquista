@@ -32,11 +32,14 @@
       "ideaLabel": "Pela Ideia Inicial do Seu Vídeo"
     },
     "showcase": {
-      "playReel": "Assistir Reel",
-      "pauseCycle": "Pausar troca do destaque",
-      "resumeCycle": "Retomar troca do destaque",
+      "playReel": "Assistir vídeo",
+      "pauseCycle": "Pausar vídeo",
+      "resumeCycle": "Reproduzir vídeo",
+      "muteAudio": "Silenciar áudio",
+      "unmuteAudio": "Ativar som",
+      "expandVideo": "Ampliar player",
       "viewsSuffix": "views",
-      "hint": "Clique para assistir"
+      "hint": "Rodando direto no site • Clique para ampliar"
     }
   },
   "strip": {

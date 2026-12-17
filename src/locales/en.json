@@ -32,11 +32,14 @@
       "ideaLabel": "To Receive Your Initial Concept"
     },
     "showcase": {
-      "playReel": "Play Reel",
-      "pauseCycle": "Pause showcase rotation",
-      "resumeCycle": "Resume showcase rotation",
+      "playReel": "Play video",
+      "pauseCycle": "Pause video",
+      "resumeCycle": "Play video",
+      "muteAudio": "Mute audio",
+      "unmuteAudio": "Turn sound on",
+      "expandVideo": "Expand player",
       "viewsSuffix": "views",
-      "hint": "Click to watch reel"
+      "hint": "Playing natively • Tap to expand"
     }
   },
   "strip": {

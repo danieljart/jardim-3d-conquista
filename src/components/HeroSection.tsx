@@ -1,31 +1,78 @@
-import { useEffect, useState } from "react";
-import { ArrowDownRight, Eye, Pause, Play, MessageCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowDownRight,
+  Eye,
+  Maximize2,
+  MessageCircle,
+  Pause,
+  Play,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { REELS_DATA, ReelItem } from "@/data/reelsData";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 interface HeroSectionProps {
   onSelectReel: (reel: ReelItem) => void;
+  isModalOpen: boolean;
 }
 
 const heroReels = REELS_DATA.filter((r) => r.featuredInHero);
 
-const HeroSection = ({ onSelectReel }: HeroSectionProps) => {
+const HeroSection = ({ onSelectReel, isModalOpen }: HeroSectionProps) => {
   const { t, i18n } = useTranslation();
   const lang: "en" | "pt" = i18n.language?.startsWith("pt") ? "pt" : "en";
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
-
-  useEffect(() => {
-    if (!isPlaying || heroReels.length <= 1) return;
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % heroReels.length);
-    }, 4500);
-    return () => window.clearInterval(timer);
-  }, [isPlaying]);
+  const [isMuted, setIsMuted] = useState(true);
 
   const activeReel = heroReels[activeIndex] ?? REELS_DATA[0];
   const whatsappUrl = buildWhatsAppUrl(t("nav.whatsappMessage"));
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (isModalOpen) {
+      video.pause();
+      return;
+    }
+
+    if (isPlaying) {
+      video.play().catch(() => {
+        // Ignore autoplay rejection if browser blocks unmuted playback
+      });
+    } else {
+      video.pause();
+    }
+  }, [activeReel.id, isPlaying, isModalOpen]);
+
+  const handleTogglePlay = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video.play().catch(() => {});
+      setIsPlaying(true);
+    } else {
+      video.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  const handleToggleMute = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const nextMuted = !isMuted;
+    video.muted = nextMuted;
+    setIsMuted(nextMuted);
+    if (!nextMuted && video.paused) {
+      video.play().catch(() => {});
+      setIsPlaying(true);
+    }
+  };
 
   const metrics = [
     { value: t("hero.metrics.viewsValue"), label: t("hero.metrics.viewsLabel") },
@@ -35,8 +82,10 @@ const HeroSection = ({ onSelectReel }: HeroSectionProps) => {
   ];
 
   return (
-    <section id="top" className="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden border-b border-white/10">
-      {/* Subtle cinema ambient lighting */}
+    <section
+      id="top"
+      className="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden border-b border-white/10"
+    >
       <div
         className="pointer-events-none absolute -top-24 left-1/4 w-[520px] h-[520px] bg-primary/10 blur-[150px]"
         aria-hidden="true"
@@ -97,68 +146,104 @@ const HeroSection = ({ onSelectReel }: HeroSectionProps) => {
             </div>
           </div>
 
-          {/* Right Vertical 9:16 Showcase Frame */}
+          {/* Right Vertical 9:16 Native Video Showcase */}
           <div className="lg:col-span-5 flex flex-col items-center lg:items-end">
             <div className="w-full max-w-[330px] sm:max-w-[360px] border border-white/15 bg-[#0E0E12] p-2.5 shadow-2xl">
               <div className="relative aspect-[9/16] w-full overflow-hidden bg-black group">
-                <img
-                  src={activeReel.thumbnail}
-                  alt={activeReel.title[lang]}
-                  className={`w-full h-full object-cover object-center transition-transform duration-700 ${
-                    isPlaying ? "scale-105" : "scale-100"
+                <video
+                  ref={videoRef}
+                  key={activeReel.id}
+                  src={activeReel.videoUrl}
+                  poster={activeReel.thumbnail}
+                  autoPlay
+                  muted={isMuted}
+                  loop
+                  playsInline
+                  preload="metadata"
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  onClick={handleTogglePlay}
+                  className={`w-full h-full cursor-pointer ${
+                    activeReel.orientation === "vertical"
+                      ? "object-cover"
+                      : "object-contain bg-black"
                   }`}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/40" />
+
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/80 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/95 via-black/50 to-transparent" />
 
                 {/* Top Controls */}
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
                   <span className="bg-[#060608]/85 border border-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-primary">
                     {t(`portfolio.badges.${activeReel.badgeType}`)}
                   </span>
 
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 bg-[#060608]/85 border border-white/15 px-2.5 py-1 text-[10px] font-bold text-white">
-                      <Eye className="w-3 h-3 text-primary" />
-                      {activeReel.viewsLabel} {t("hero.showcase.viewsSuffix")}
+                  <div className="flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 bg-[#060608]/85 border border-white/15 px-2 py-1 text-[10px] font-bold text-white">
+                      <Eye className="w-3 h-3 text-primary" aria-hidden="true" />
+                      {activeReel.viewsLabel}
                     </span>
+
                     <button
                       type="button"
-                      onClick={() => setIsPlaying((prev) => !prev)}
-                      aria-label={isPlaying ? t("hero.showcase.pauseCycle") : t("hero.showcase.resumeCycle")}
+                      onClick={handleToggleMute}
+                      aria-label={
+                        isMuted
+                          ? t("hero.showcase.unmuteAudio")
+                          : t("hero.showcase.muteAudio")
+                      }
                       className="w-7 h-7 flex items-center justify-center bg-[#060608]/85 border border-white/20 text-white hover:border-primary hover:text-primary transition-colors cursor-pointer"
                     >
-                      {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                      {isMuted ? (
+                        <VolumeX className="w-3.5 h-3.5" />
+                      ) : (
+                        <Volume2 className="w-3.5 h-3.5 text-primary" />
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleTogglePlay}
+                      aria-label={
+                        isPlaying
+                          ? t("hero.showcase.pauseCycle")
+                          : t("hero.showcase.resumeCycle")
+                      }
+                      className="w-7 h-7 flex items-center justify-center bg-[#060608]/85 border border-white/20 text-white hover:border-primary hover:text-primary transition-colors cursor-pointer"
+                    >
+                      {isPlaying ? (
+                        <Pause className="w-3.5 h-3.5" />
+                      ) : (
+                        <Play className="w-3.5 h-3.5" />
+                      )}
                     </button>
                   </div>
                 </div>
 
-                {/* Center Play Action */}
-                <button
-                  type="button"
-                  onClick={() => onSelectReel(activeReel)}
-                  aria-label={`${t("hero.showcase.playReel")}: ${activeReel.title[lang]}`}
-                  className="absolute inset-0 flex flex-col items-center justify-center gap-3 cursor-pointer group/play"
-                >
-                  <span className="w-16 h-16 flex items-center justify-center bg-white/95 text-[#060608] group-hover/play:bg-primary group-hover/play:scale-105 transition-all">
-                    <Play className="w-7 h-7 fill-current ml-0.5" />
-                  </span>
-                  <span className="bg-[#060608]/80 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-white">
-                    {t("hero.showcase.hint")}
-                  </span>
-                </button>
+                {/* Bottom Caption & Expand */}
+                <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2 z-10">
+                  <div className="pointer-events-none min-w-0">
+                    <p className="font-heading text-sm sm:text-base font-black uppercase text-white leading-tight truncate">
+                      {activeReel.title[lang]}
+                    </p>
+                    <p className="text-[11px] text-zinc-300 mt-0.5 line-clamp-1">
+                      {activeReel.duration} · {activeReel.subtitle[lang]}
+                    </p>
+                  </div>
 
-                {/* Bottom Caption */}
-                <div className="absolute bottom-3 left-3 right-3 pointer-events-none">
-                  <p className="font-heading text-base font-black uppercase text-white leading-tight">
-                    {activeReel.title[lang]}
-                  </p>
-                  <p className="text-xs text-zinc-300 mt-1 line-clamp-1">
-                    {activeReel.subtitle[lang]}
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onSelectReel(activeReel)}
+                    aria-label={`${t("hero.showcase.expandVideo")}: ${activeReel.title[lang]}`}
+                    className="w-8 h-8 shrink-0 flex items-center justify-center bg-white/95 text-[#060608] hover:bg-primary transition-colors cursor-pointer"
+                  >
+                    <Maximize2 className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
 
-              {/* Reel Selector Tabs */}
+              {/* Reel Selector Bars */}
               <div className="grid grid-cols-4 gap-1.5 mt-2.5">
                 {heroReels.map((reel, idx) => (
                   <button
@@ -166,11 +251,13 @@ const HeroSection = ({ onSelectReel }: HeroSectionProps) => {
                     type="button"
                     onClick={() => {
                       setActiveIndex(idx);
-                      setIsPlaying(false);
+                      setIsPlaying(true);
                     }}
                     aria-label={reel.title[lang]}
                     className={`h-1.5 transition-colors cursor-pointer ${
-                      idx === activeIndex ? "bg-primary" : "bg-white/15 hover:bg-white/35"
+                      idx === activeIndex
+                        ? "bg-primary"
+                        : "bg-white/15 hover:bg-white/35"
                     }`}
                   />
                 ))}

@@ -158,9 +158,14 @@ const PortfolioSection = ({ onSelectReel }: PortfolioSectionProps) => {
 
               {/* Bottom Info */}
               <div className="absolute bottom-3 left-3 right-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-primary mb-1">
-                  {t(`portfolio.filters.${reel.category}`)}
-                </p>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-primary truncate">
+                    {t(`portfolio.filters.${reel.category}`)}
+                  </p>
+                  <span className="text-[10px] font-bold text-zinc-300 shrink-0">
+                    {reel.duration}
+                  </span>
+                </div>
                 <h3 className="font-heading text-xs sm:text-sm font-black uppercase text-white leading-tight line-clamp-2">
                   {reel.title[lang]}
                 </h3>
