@@ -27,7 +27,7 @@ const Index = () => {
   }, [i18n.language, t]);
 
   return (
-    <div className="min-h-screen bg-[#060608] text-[#FAFAFA] flex flex-col">
+    <div className="min-h-screen bg-[#060608] text-[#FAFAFA] flex flex-col overflow-x-clip">
       <Navbar />
       <main id="main-content" className="flex-1 w-full">
         <HeroSection onSelectReel={setSelectedReel} isModalOpen={!!selectedReel} />

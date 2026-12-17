@@ -85,7 +85,7 @@ const HeroSection = ({ onSelectReel, isModalOpen }: HeroSectionProps) => {
   return (
     <section
       id="top"
-      className="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden border-b border-white/10"
+      className="relative pt-24 pb-14 md:pt-36 md:pb-24 overflow-hidden border-b border-white/10"
     >
       {/* Blurred Ambient Background Video */}
       <div
@@ -125,7 +125,7 @@ const HeroSection = ({ onSelectReel, isModalOpen }: HeroSectionProps) => {
               </span>
             </div>
 
-            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl xl:text-[4.15rem] font-black uppercase tracking-tighter leading-[0.95] text-white mb-6">
+            <h1 className="font-heading text-[2rem] leading-[0.98] sm:text-5xl lg:text-6xl xl:text-[4.15rem] font-black uppercase tracking-tighter sm:leading-[0.95] break-words text-white mb-6">
               {t("hero.headline")}{" "}
               <span className="text-primary">{t("hero.headlineAccent")}</span>
             </h1>
