@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDownRight,
+  ChevronLeft,
+  ChevronRight,
   Eye,
   Maximize2,
   MessageCircle,
@@ -18,7 +20,7 @@ interface HeroSectionProps {
   isModalOpen: boolean;
 }
 
-const heroReels = REELS_DATA.filter((r) => r.featuredInHero);
+const heroReels = REELS_DATA;
 
 const HeroSection = ({ onSelectReel, isModalOpen }: HeroSectionProps) => {
   const { t, i18n } = useTranslation();
@@ -101,10 +103,10 @@ const HeroSection = ({ onSelectReel, isModalOpen }: HeroSectionProps) => {
           playsInline
           preload="metadata"
           tabIndex={-1}
-          className="w-full h-full object-cover scale-110 blur-xl opacity-35"
+          className="w-full h-full object-cover scale-110 blur-xl"
         />
-        <div className="absolute inset-0 bg-[#060608]/65" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#060608]/80 via-[#060608]/45 to-[#060608]" />
+        <div className="absolute inset-0 bg-[#060608]/60" />
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#060608] to-transparent" />
       </div>
 
       <div
@@ -178,11 +180,13 @@ const HeroSection = ({ onSelectReel, isModalOpen }: HeroSectionProps) => {
                   poster={activeReel.thumbnail}
                   autoPlay
                   muted={isMuted}
-                  loop
                   playsInline
                   preload="metadata"
                   onPlay={() => setIsPlaying(true)}
                   onPause={() => setIsPlaying(false)}
+                  onEnded={() =>
+                    setActiveIndex((prev) => (prev + 1) % heroReels.length)
+                  }
                   onClick={handleTogglePlay}
                   className={`w-full h-full cursor-pointer ${
                     activeReel.orientation === "vertical"
@@ -264,24 +268,52 @@ const HeroSection = ({ onSelectReel, isModalOpen }: HeroSectionProps) => {
                 </div>
               </div>
 
-              {/* Reel Selector Bars */}
-              <div className="grid grid-cols-4 gap-1.5 mt-2.5">
-                {heroReels.map((reel, idx) => (
-                  <button
-                    key={reel.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveIndex(idx);
-                      setIsPlaying(true);
-                    }}
-                    aria-label={reel.title[lang]}
-                    className={`h-1.5 transition-colors cursor-pointer ${
-                      idx === activeIndex
-                        ? "bg-primary"
-                        : "bg-white/15 hover:bg-white/35"
-                    }`}
-                  />
-                ))}
+              {/* Reel Selector Bars + Prev/Next */}
+              <div className="flex items-center gap-2 mt-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveIndex(
+                      (prev) => (prev - 1 + heroReels.length) % heroReels.length
+                    );
+                    setIsPlaying(true);
+                  }}
+                  aria-label="Previous reel"
+                  className="w-6 h-6 shrink-0 flex items-center justify-center border border-white/15 text-zinc-400 hover:text-white hover:border-primary transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+
+                <div className="grid grid-cols-9 gap-1 flex-1">
+                  {heroReels.map((reel, idx) => (
+                    <button
+                      key={reel.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveIndex(idx);
+                        setIsPlaying(true);
+                      }}
+                      aria-label={reel.title[lang]}
+                      className={`h-1.5 transition-colors cursor-pointer ${
+                        idx === activeIndex
+                          ? "bg-primary"
+                          : "bg-white/15 hover:bg-white/35"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveIndex((prev) => (prev + 1) % heroReels.length);
+                    setIsPlaying(true);
+                  }}
+                  aria-label="Next reel"
+                  className="w-6 h-6 shrink-0 flex items-center justify-center border border-white/15 text-zinc-400 hover:text-white hover:border-primary transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
           </div>
