@@ -24,6 +24,7 @@ const HeroSection = ({ onSelectReel, isModalOpen }: HeroSectionProps) => {
   const { t, i18n } = useTranslation();
   const lang: "en" | "pt" = i18n.language?.startsWith("pt") ? "pt" : "en";
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const bgVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -34,20 +35,18 @@ const HeroSection = ({ onSelectReel, isModalOpen }: HeroSectionProps) => {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    const bgVideo = bgVideoRef.current;
 
-    if (isModalOpen) {
-      video.pause();
-      return;
-    }
-
-    if (isPlaying) {
-      video.play().catch(() => {
-        // Ignore autoplay rejection if browser blocks unmuted playback
-      });
-    } else {
-      video.pause();
-    }
+    [video, bgVideo].forEach((el) => {
+      if (!el) return;
+      if (isModalOpen || !isPlaying) {
+        el.pause();
+      } else {
+        el.play().catch(() => {
+          // Ignore autoplay rejection if browser blocks unmuted playback
+        });
+      }
+    });
   }, [activeReel.id, isPlaying, isModalOpen]);
 
   const handleTogglePlay = () => {
@@ -86,8 +85,30 @@ const HeroSection = ({ onSelectReel, isModalOpen }: HeroSectionProps) => {
       id="top"
       className="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden border-b border-white/10"
     >
+      {/* Blurred Ambient Background Video */}
       <div
-        className="pointer-events-none absolute -top-24 left-1/4 w-[520px] h-[520px] bg-primary/10 blur-[150px]"
+        className="absolute inset-0 z-0 overflow-hidden pointer-events-none"
+        aria-hidden="true"
+      >
+        <video
+          ref={bgVideoRef}
+          key={`bg-${activeReel.id}`}
+          src={activeReel.videoUrl}
+          poster={activeReel.thumbnail}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          tabIndex={-1}
+          className="w-full h-full object-cover scale-110 blur-xl opacity-35"
+        />
+        <div className="absolute inset-0 bg-[#060608]/65" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#060608]/80 via-[#060608]/45 to-[#060608]" />
+      </div>
+
+      <div
+        className="pointer-events-none absolute -top-24 left-1/4 w-[520px] h-[520px] bg-primary/10 blur-[150px] z-0"
         aria-hidden="true"
       />
 
