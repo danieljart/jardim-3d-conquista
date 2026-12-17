@@ -1,137 +1,180 @@
 import { useState, useEffect } from "react";
-import { Menu, X, Globe } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Menu, X, MessageCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { setAppLanguage } from "@/i18n";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 const Navbar = () => {
-    const [isOpen, setIsOpen] = useState(false);
-    const [isScrolled, setIsScrolled] = useState(false);
-    const location = useLocation();
+  const { t, i18n } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
-    const navigate = useNavigate();
-    const { t, i18n } = useTranslation();
+  const currentLang: "en" | "pt" = i18n.language?.startsWith("pt") ? "pt" : "en";
 
-    const toggleLanguage = () => {
-        const newLang = i18n.language === 'en' ? 'pt' : 'en';
-        i18n.changeLanguage(newLang);
-    };
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-    useEffect(() => {
-        const handleScroll = () => {
-            setIsScrolled(window.scrollY > 20);
-        };
-        window.addEventListener("scroll", handleScroll);
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, []);
+  const navItems = [
+    { label: t("nav.work"), href: "#work" },
+    { label: t("nav.services"), href: "#services" },
+    { label: t("nav.process"), href: "#process" },
+    { label: t("nav.pricing"), href: "#pricing" },
+    { label: t("nav.contact"), href: "#contact" },
+  ];
 
-    const navLinks = [
-        { name: t('nav.home'), path: "/" },
-        { name: t('nav.services'), path: "/servicos" },
-        { name: t('nav.about'), path: "/sobre" },
-    ];
+  const whatsappHref = buildWhatsAppUrl(t("nav.whatsappMessage"));
 
-    const handleContactClick = () => {
-        navigate('/contato');
-        setIsOpen(false);
-    };
+  const handleLangChange = (lang: "en" | "pt") => {
+    setAppLanguage(lang);
+  };
 
-    return (
-        <nav
-            className={`fixed w-full z-50 transition-all duration-500 ${
-                isScrolled ? "bg-background/80 backdrop-blur-xl border-b border-white/5 py-4" : "bg-transparent py-6"
-            }`}
+  return (
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isScrolled
+          ? "bg-[#060608]/90 backdrop-blur-md border-b border-white/10 py-3.5"
+          : "bg-gradient-to-b from-[#060608]/90 to-transparent py-5"
+      }`}
+    >
+      <div className="container mx-auto flex items-center justify-between gap-4">
+        <a
+          href="#top"
+          className="font-heading text-base sm:text-lg font-black tracking-[0.14em] uppercase text-white flex items-center gap-2 shrink-0"
         >
-            <div className="container mx-auto px-6 md:px-12 flex justify-between items-center">
-                <Link to="/" className="text-xl md:text-2xl font-black text-white tracking-widest uppercase flex items-center gap-2 mix-blend-difference z-50">
-                    DANIEL JARDIM
-                </Link>
+          <span>DANIEL JARDIM</span>
+          <span className="bg-primary text-[#060608] px-1.5 py-0.5 text-[11px] font-black tracking-widest">
+            AI
+          </span>
+        </a>
 
-                {/* Desktop Menu */}
-                <div className="hidden md:flex items-center gap-10">
-                    {navLinks.map((link) => (
-                        <Link
-                            key={link.name}
-                            to={link.path}
-                            className={`text-xs font-black tracking-widest uppercase transition-all duration-300 relative group/link ${
-                                location.pathname === link.path ? "text-primary" : "text-neutral-500 hover:text-white"
-                            }`}
-                        >
-                            {link.name}
-                            <span className={`absolute -bottom-1 left-0 h-[2px] bg-primary transition-all duration-300 ${
-                                location.pathname === link.path ? "w-full" : "w-0 group-hover/link:w-full"
-                            }`}></span>
-                        </Link>
-                    ))}
-                    
-                    <button
-                        onClick={toggleLanguage}
-                        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && toggleLanguage()}
-                        className="text-neutral-500 hover:text-white transition-colors p-2"
-                        aria-label={i18n.language === 'en' ? "Change to Portuguese" : "Mudar para Inglês"}
-                    >
-                        <Globe size={18} />
-                    </button>
-
-                    <button
-                        onClick={handleContactClick}
-                        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && handleContactClick()}
-                        className="bg-white text-black px-6 py-2.5 rounded-none text-xs font-black tracking-widest uppercase hover:bg-primary hover:text-white transition-all duration-300"
-                        aria-label={t('nav.contact')}
-                    >
-                        {t('nav.contact')}
-                    </button>
-                </div>
-
-                {/* Mobile Controls */}
-                <div className="md:hidden flex items-center gap-4 z-50">
-                    <button
-                        onClick={toggleLanguage}
-                        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && toggleLanguage()}
-                        className="text-white hover:text-neutral-300 transition-colors p-2"
-                        aria-label={i18n.language === 'en' ? "Change to Portuguese" : "Mudar para Inglês"}
-                    >
-                        <Globe size={20} />
-                    </button>
-                    <button
-                        className="text-white p-2"
-                        onClick={() => setIsOpen(!isOpen)}
-                        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setIsOpen(!isOpen)}
-                        aria-label={isOpen ? "Close menu" : "Open menu"}
-                    >
-                        {isOpen ? <X size={24} /> : <Menu size={24} />}
-                    </button>
-                </div>
-            </div>
-
-            {/* Mobile Menu Overlay */}
-            <div 
-                className={`md:hidden fixed inset-0 bg-background/95 backdrop-blur-2xl z-40 flex flex-col items-center justify-center transition-all duration-500 ${
-                    isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-                }`}
+        <nav aria-label="Primary" className="hidden lg:flex items-center gap-8">
+          {navItems.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="text-xs font-bold tracking-[0.18em] uppercase text-zinc-400 hover:text-white transition-colors"
             >
-                <div className="flex flex-col items-center gap-8 w-full max-w-sm px-6">
-                    {navLinks.map((link) => (
-                        <Link
-                            key={link.name}
-                            to={link.path}
-                            className={`text-3xl font-black uppercase tracking-widest transition-colors duration-300 ${
-                                location.pathname === link.path ? "text-white" : "text-neutral-600"
-                            }`}
-                            onClick={() => setIsOpen(false)}
-                        >
-                            {link.name}
-                        </Link>
-                    ))}
-                    <button
-                        onClick={handleContactClick}
-                        className="w-full mt-8 bg-white text-black py-4 rounded-none text-sm font-black tracking-[0.2em] uppercase"
-                    >
-                        {t('nav.contact')}
-                    </button>
-                </div>
-            </div>
+              {item.label}
+            </a>
+          ))}
         </nav>
-    );
+
+        <div className="hidden lg:flex items-center gap-3">
+          <div
+            className="inline-flex border border-white/15 bg-white/[0.03]"
+            role="group"
+            aria-label="Language switcher"
+          >
+            <button
+              type="button"
+              onClick={() => handleLangChange("en")}
+              className={`px-2.5 py-1.5 text-[11px] font-bold tracking-widest uppercase transition-colors cursor-pointer ${
+                currentLang === "en"
+                  ? "bg-white text-[#060608]"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+              aria-pressed={currentLang === "en"}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => handleLangChange("pt")}
+              className={`px-2.5 py-1.5 text-[11px] font-bold tracking-widest uppercase transition-colors cursor-pointer ${
+                currentLang === "pt"
+                  ? "bg-white text-[#060608]"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+              aria-pressed={currentLang === "pt"}
+            >
+              PT
+            </button>
+          </div>
+
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 bg-white text-[#060608] hover:bg-primary hover:text-[#060608] px-4 py-2 text-xs font-black tracking-[0.16em] uppercase transition-colors"
+          >
+            <span className="w-2 h-2 bg-[#25D366] shrink-0" aria-hidden="true" />
+            <span>{t("nav.whatsappCta")}</span>
+          </a>
+        </div>
+
+        {/* Mobile controls */}
+        <div className="flex lg:hidden items-center gap-2">
+          <div
+            className="inline-flex border border-white/15 bg-white/[0.03]"
+            role="group"
+            aria-label="Language switcher"
+          >
+            <button
+              type="button"
+              onClick={() => handleLangChange("en")}
+              className={`px-2 py-1 text-[10px] font-bold uppercase cursor-pointer ${
+                currentLang === "en" ? "bg-white text-[#060608]" : "text-zinc-400"
+              }`}
+              aria-pressed={currentLang === "en"}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => handleLangChange("pt")}
+              className={`px-2 py-1 text-[10px] font-bold uppercase cursor-pointer ${
+                currentLang === "pt" ? "bg-white text-[#060608]" : "text-zinc-400"
+              }`}
+              aria-pressed={currentLang === "pt"}
+            >
+              PT
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsOpen((prev) => !prev)}
+            className="p-2 border border-white/15 text-white hover:border-primary transition-colors cursor-pointer"
+            aria-expanded={isOpen}
+            aria-label={isOpen ? t("nav.closeMenu") : t("nav.openMenu")}
+          >
+            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {isOpen && (
+        <div className="lg:hidden bg-[#060608]/98 border-b border-white/10 backdrop-blur-xl">
+          <div className="container mx-auto py-6 flex flex-col gap-4">
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setIsOpen(false)}
+                className="py-2 text-lg font-heading font-extrabold uppercase tracking-wider text-zinc-200 hover:text-primary border-b border-white/5"
+              >
+                {item.label}
+              </a>
+            ))}
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setIsOpen(false)}
+              className="mt-2 inline-flex items-center justify-center gap-2.5 bg-white text-[#060608] hover:bg-primary py-3.5 px-5 text-xs font-black uppercase tracking-[0.18em] transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>{t("hero.ctaPrimary")}</span>
+            </a>
+          </div>
+        </div>
+      )}
+    </header>
+  );
 };
 
 export default Navbar;

@@ -1,2 +1,0 @@
-Estapar
-Eficiência e fluxo. O projeto para a área de autoatendimento da Estapar foca na experiência do usuário (UX) no ambiente físico. A sinalização visual clara e a paleta institucional guiam o cliente intuitivamente até os terminais, reduzindo filas e dúvidas. Um design funcional que integra a operação à estética moderna do shopping.

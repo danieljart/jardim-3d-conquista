@@ -1,27 +1,23 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 const NotFound = () => {
-  const location = useLocation();
-  const { t } = useTranslation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
-  }, [location.pathname]);
-
   return (
-    <div className="min-h-screen flex items-center justify-center bg-transparent">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4 text-white">404</h1>
-        <p className="text-xl text-white/60 mb-8">{t('notFound.message') || 'Página não encontrada'}</p>
-        <a href="/" className="px-6 py-3 bg-white text-black rounded-none font-bold hover:bg-neutral-200 transition-all">
-          {t('notFound.return') || 'Voltar ao Início'}
-        </a>
-      </div>
+    <div className="min-h-screen bg-[#060608] text-white flex flex-col items-center justify-center px-6 text-center">
+      <span className="text-xs font-bold uppercase tracking-[0.26em] text-primary mb-3">
+        404
+      </span>
+      <h1 className="font-heading text-4xl sm:text-6xl font-black uppercase tracking-tight mb-4">
+        Page Not Found
+      </h1>
+      <p className="text-sm text-zinc-400 max-w-md mb-8">
+        The page you requested does not exist. Explore Daniel Jardim AI commercials on the main page.
+      </p>
+      <Link
+        to="/"
+        className="bg-white text-[#060608] hover:bg-primary px-7 py-3.5 text-xs font-black uppercase tracking-[0.18em] transition-colors"
+      >
+        Back to Home
+      </Link>
     </div>
   );
 };

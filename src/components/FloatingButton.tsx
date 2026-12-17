@@ -1,20 +1,22 @@
-import React from 'react';
-import { useTranslation } from 'react-i18next';
-import { MessageSquare } from "lucide-react";
+import { MessageCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 const FloatingButton = () => {
   const { t } = useTranslation();
+  const whatsappUrl = buildWhatsAppUrl(t("nav.whatsappMessage"));
+
   return (
-    <div className="fixed bottom-8 right-8 z-50">
-      <button
-        onClick={() => window.open('https://wa.me/5511949723280', '_blank')}
-        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && window.open('https://wa.me/5511949723280', '_blank')}
-        aria-label={t('contact.whatsapp')}
-        data-cursor="hover"
-        className="w-14 h-14 bg-white text-black rounded-none flex items-center justify-center hover:scale-110 transition-transform duration-500 shadow-2xl border border-neutral-200"
+    <div className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40">
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t("floatingWhatsapp")}
+        className="w-13 h-13 sm:w-14 sm:h-14 p-3.5 bg-white text-[#060608] hover:bg-primary border border-black/20 flex items-center justify-center shadow-2xl transition-colors"
       >
-        <MessageSquare className="h-6 w-6" strokeWidth={2.5} />
-      </button>
+        <MessageCircle className="w-6 h-6" strokeWidth={2.25} />
+      </a>
     </div>
   );
 };
