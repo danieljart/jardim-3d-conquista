@@ -60,11 +60,9 @@
     "specNote": "Vídeos marcados como Spec Ad são comerciais conceito criados para demonstrar direção visual para marcas.",
     "filters": {
       "all": "Todos",
-      "product": "Produto & Reveal",
-      "brand": "Marca & Conceito",
-      "reunion": "Reencontro / Homenagem",
-      "viral": "Viral & Humor",
-      "cinematic": "Cinematográfico"
+      "spec": "Spec Ads",
+      "stories": "Histórias",
+      "viral": "Virais"
     },
     "badges": {
       "spec": "Spec Ad",

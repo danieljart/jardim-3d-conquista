@@ -14,46 +14,33 @@ const PortfolioSection = ({ onSelectReel }: PortfolioSectionProps) => {
   const { t, i18n } = useTranslation();
   const lang: "en" | "pt" = i18n.language?.startsWith("pt") ? "pt" : "en";
   const [activeFilter, setActiveFilter] = useState<FilterKey>("all");
-  const [showAllInAllTab, setShowAllInAllTab] = useState(false);
 
   const filterTabs: { key: FilterKey; label: string; count: number }[] = useMemo(
     () => [
       { key: "all", label: t("portfolio.filters.all"), count: REELS_DATA.length },
       {
-        key: "product",
-        label: t("portfolio.filters.product"),
-        count: REELS_DATA.filter((r) => r.category === "product").length,
+        key: "spec",
+        label: t("portfolio.filters.spec"),
+        count: REELS_DATA.filter((r) => r.category === "spec").length,
       },
       {
-        key: "brand",
-        label: t("portfolio.filters.brand"),
-        count: REELS_DATA.filter((r) => r.category === "brand").length,
-      },
-      {
-        key: "reunion",
-        label: t("portfolio.filters.reunion"),
-        count: REELS_DATA.filter((r) => r.category === "reunion").length,
+        key: "stories",
+        label: t("portfolio.filters.stories"),
+        count: REELS_DATA.filter((r) => r.category === "stories").length,
       },
       {
         key: "viral",
         label: t("portfolio.filters.viral"),
         count: REELS_DATA.filter((r) => r.category === "viral").length,
       },
-      {
-        key: "cinematic",
-        label: t("portfolio.filters.cinematic"),
-        count: REELS_DATA.filter((r) => r.category === "cinematic").length,
-      },
     ],
     [t]
   );
 
   const filteredReels = useMemo(() => {
-    if (activeFilter === "all") {
-      return showAllInAllTab ? REELS_DATA : REELS_DATA.slice(0, 8);
-    }
+    if (activeFilter === "all") return REELS_DATA;
     return REELS_DATA.filter((r) => r.category === activeFilter);
-  }, [activeFilter, showAllInAllTab]);
+  }, [activeFilter]);
 
   return (
     <section id="work" className="py-20 md:py-28 border-b border-white/10">
@@ -99,10 +86,7 @@ const PortfolioSection = ({ onSelectReel }: PortfolioSectionProps) => {
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                onClick={() => {
-                  setActiveFilter(tab.key);
-                  if (tab.key !== "all") setShowAllInAllTab(false);
-                }}
+                onClick={() => setActiveFilter(tab.key)}
                 className={`px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
                   isActive
                     ? "bg-white text-[#060608] border-white"
@@ -118,8 +102,8 @@ const PortfolioSection = ({ onSelectReel }: PortfolioSectionProps) => {
           })}
         </div>
 
-        {/* 9:16 Vertical Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+        {/* Symmetrical 3x3 Vertical Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
           {filteredReels.map((reel) => (
             <button
               key={reel.id}
@@ -173,21 +157,6 @@ const PortfolioSection = ({ onSelectReel }: PortfolioSectionProps) => {
             </button>
           ))}
         </div>
-
-        {/* Show More / Less in All Tab */}
-        {activeFilter === "all" && REELS_DATA.length > 8 && (
-          <div className="mt-8 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setShowAllInAllTab((prev) => !prev)}
-              className="border border-white/20 bg-[#0E0E12] hover:border-primary hover:text-primary px-7 py-3.5 text-xs font-black uppercase tracking-[0.18em] text-white transition-colors cursor-pointer"
-            >
-              {showAllInAllTab
-                ? t("portfolio.showLess")
-                : t("portfolio.showAll", { count: REELS_DATA.length })}
-            </button>
-          </div>
-        )}
 
         <p className="text-xs text-zinc-500 mt-6 text-center">
           {t("portfolio.specNote")}

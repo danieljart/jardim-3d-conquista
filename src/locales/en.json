@@ -60,11 +60,9 @@
     "specNote": "Spec Ads are original concept commercials produced to demonstrate visual direction for brands.",
     "filters": {
       "all": "All",
-      "product": "Product & Reveal",
-      "brand": "Brand & Concept",
-      "reunion": "Reunion / Tribute",
-      "viral": "Viral & Humor",
-      "cinematic": "Cinematic"
+      "spec": "Spec Ads",
+      "stories": "Stories",
+      "viral": "Viral"
     },
     "badges": {
       "spec": "Spec Ad",
