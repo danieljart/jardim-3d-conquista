@@ -183,26 +183,26 @@
         "id": "10-15s",
         "duration": "10–15 sec",
         "tag": "Hook & Paid Ads",
-        "price": "$100",
+        "price": "$150",
         "desc": "Punchy product reveals, ad hooks, and fast scroll-stoppers built for Reels, TikTok, and Meta Ads.",
-        "whatsappMsg": "Hi Daniel, I'm interested in a 10-15s AI video (starting at $100) and want a free concept."
+        "whatsappMsg": "Hi Daniel, I'm interested in a 10-15s AI video (starting at $150) and want a free concept."
       },
       {
         "id": "30s",
         "duration": "30 sec",
         "tag": "Most Requested",
-        "price": "$160",
+        "price": "$200",
         "featured": true,
         "desc": "Complete commercial narrative with hook, product showcase, and conversion CTA.",
-        "whatsappMsg": "Hi Daniel, I'm interested in a 30s AI video (starting at $160) and want a free concept."
+        "whatsappMsg": "Hi Daniel, I'm interested in a 30s AI video (starting at $200) and want a free concept."
       },
       {
         "id": "60s",
         "duration": "1 min +",
         "tag": "Campaign & Storytelling",
-        "price": "$300",
+        "price": "$350",
         "desc": "Full brand films, multi-scene tributes, or storytelling spots requiring deeper direction.",
-        "whatsappMsg": "Hi Daniel, I'm interested in a 1min+ AI video (starting at $300) and want a free concept."
+        "whatsappMsg": "Hi Daniel, I'm interested in a 1min+ AI video (starting at $350) and want a free concept."
       }
     ],
     "paymentTitle": "Payment Terms",
